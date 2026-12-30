@@ -101,6 +101,18 @@
           "desc": "Timezone of the `session` argument. Can only be used when a `session` is specified.  \nOptional. The default is [syminfo.timezone](#var_syminfo.timezone).  \nCan be specified in GMT notation (e.g. \"GMT-5\") or as an [IANA time zone database name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. \"America/New_York\").",
           "type": "series string",
           "optional": true
+        },
+        {
+          "name": "bars_back",
+          "desc": "Bar offset on the script main timeframe.",
+          "type": "series int",
+          "optional": true
+        },
+        {
+          "name": "timeframe_bars_back",
+          "desc": "Bar offset on the specified timeframe.",
+          "type": "series int",
+          "optional": true
         }
       ],
       "returnType": "int"
@@ -125,6 +137,18 @@
           "name": "timezone",
           "desc": "Timezone of the `session` argument. Can only be used when a `session` is specified.  \nOptional. The default is [syminfo.timezone](#var_syminfo.timezone).  \nCan be specified in GMT notation (e.g. \"GMT-5\") or as an [IANA time zone database name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) (e.g. \"America/New_York\").",
           "type": "series string",
+          "optional": true
+        },
+        {
+          "name": "bars_back",
+          "desc": "Bar offset on the script main timeframe.",
+          "type": "series int",
+          "optional": true
+        },
+        {
+          "name": "timeframe_bars_back",
+          "desc": "Bar offset on the specified timeframe.",
+          "type": "series int",
           "optional": true
         }
       ],
@@ -454,13 +478,13 @@
         },
         {
           "name": "max_bars_back",
-          "desc": "The length of the historical buffer the script keeps for every variable and function, which determines how many past values can be referenced using the `[]` history-referencing operator.  \nThe required buffer size is automatically detected by the Pine Script™ runtime.  \nUsing this parameter is only necessary when a runtime error occurs because automatic detection fails.  \nMore information on the underlying mechanics of the historical buffer can be found [in our Help Center](https://www.tradingview.com/chart/?solution=43000587849).  \nOptional. The default is 0.",
+          "desc": "The length of the historical buffer the script keeps for every variable and function, which determines how many past values can be referenced using the `[]` history-referencing operator.  \nThe required buffer size is automatically detected by the Pine Script\u2122 runtime.  \nUsing this parameter is only necessary when a runtime error occurs because automatic detection fails.  \nMore information on the underlying mechanics of the historical buffer can be found [in our Help Center](https://www.tradingview.com/chart/?solution=43000587849).  \nOptional. The default is 0.",
           "type": "const int",
           "optional": true
         },
         {
           "name": "timeframe",
-          "desc": "Adds multi-timeframe functionality to simple scripts. When used, a \"Timeframe\" field will be added to the script\\`s \"Settings/Inputs\" tab.  \nThe field\\`s default value will be the argument supplied, whose format must conform to [timeframe string specifications](https://www.tradingview.com/pine-script-docs/en/v5/concepts/Timeframes.html#timeframe-string-specifications).  \nTo specify the chart\\`s timeframe, use an empty string or the [timeframe.period](#var_timeframe.period) variable.  \nThe parameter cannot be used with scripts using Pine Script™ drawings.  \nOptional. The default is [timeframe.period](#var_timeframe.period).",
+          "desc": "Adds multi-timeframe functionality to simple scripts. When used, a \"Timeframe\" field will be added to the script\\`s \"Settings/Inputs\" tab.  \nThe field\\`s default value will be the argument supplied, whose format must conform to [timeframe string specifications](https://www.tradingview.com/pine-script-docs/en/v5/concepts/Timeframes.html#timeframe-string-specifications).  \nTo specify the chart\\`s timeframe, use an empty string or the [timeframe.period](#var_timeframe.period) variable.  \nThe parameter cannot be used with scripts using Pine Script\u2122 drawings.  \nOptional. The default is [timeframe.period](#var_timeframe.period).",
           "type": "const string",
           "optional": true
         },
@@ -577,6 +601,12 @@
           "name": "display",
           "desc": "Controls where the plot\\`s information is displayed. Display options support addition and subtraction, meaning that using `display.all - display.status_line` will display the plot\\`s information everywhere except in the script\\`s status line. `display.price_scale + display.status_line` will display the plot only in the price scale and status line.  \nWhen `display` arguments such as `display.price_scale` have user-controlled chart settings equivalents, the relevant plot information will only appear when all settings allow for it. \nPossible values: [display.none](#var_display.none), [display.pane](#var_display.pane), [display.data_window](#var_display.data_window), [display.price_scale](#var_display.price_scale), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "input plot_display",
+          "optional": true
+        },
+        {
+          "name": "linestyle",
+          "desc": "Line style for line plots (plot.linestyle_solid, plot.linestyle_dashed, plot.linestyle_dotted).",
+          "type": "input string",
           "optional": true
         }
       ],
@@ -1230,6 +1260,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default depends on the type of the value passed to `defval`: [display.none](#var_display.none) for [bool](#op_bool) and [color](#op_color) values, [display.all](#var_display.all) for everything else.",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": [
@@ -1284,6 +1320,12 @@
           "name": "display",
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.none](#var_display.none).",
           "type": "const plot_display",
+          "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
           "optional": true
         }
       ],
@@ -1358,6 +1400,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "int"
@@ -1431,6 +1479,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "float"
@@ -1486,6 +1540,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "string"
@@ -1528,6 +1588,12 @@
           "name": "display",
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.none](#var_display.none).",
           "type": "const plot_display",
+          "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
           "optional": true
         }
       ],
@@ -1577,6 +1643,12 @@
           "name": "display",
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
+          "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
           "optional": true
         }
       ],
@@ -1633,6 +1705,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "string"
@@ -1688,6 +1766,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "string"
@@ -1730,6 +1814,12 @@
           "name": "display",
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
+          "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
           "optional": true
         }
       ],
@@ -1780,6 +1870,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.none](#var_display.none).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "color"
@@ -1829,6 +1925,12 @@
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.none](#var_display.none).",
           "type": "const plot_display",
           "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
+          "optional": true
         }
       ],
       "returnType": "int"
@@ -1877,6 +1979,12 @@
           "name": "display",
           "desc": "Controls where the script will display the input\\`s information, aside from within the script\\`s settings.  \nThis option allows one to remove a specific input from the script\\`s status line or the Data Window to ensure only the most necessary inputs are displayed there. \nPossible values: [display.none](#var_display.none), [display.data_window](#var_display.data_window), [display.status_line](#var_display.status_line), [display.all](#var_display.all).  \nOptional. The default is [display.all](#var_display.all).",
           "type": "const plot_display",
+          "optional": true
+        },
+        {
+          "name": "active",
+          "desc": "If true, the input is active and editable in the Settings/Inputs tab.",
+          "type": "simple bool",
           "optional": true
         }
       ],
@@ -2034,7 +2142,7 @@
         },
         {
           "name": "replacement",
-          "desc": "Value that will replace all ‘na’ values in the `source` series.",
+          "desc": "Value that will replace all \u2018na\u2019 values in the `source` series.",
           "type": "series int|float|bool|color",
           "optional": false
         }
@@ -3326,7 +3434,7 @@
         },
         {
           "name": "expression",
-          "desc": "An expression to be calculated and returned from the [request.security](#fun_request.security) call\\`s context.  \nIt can be a built-in variable like [close](#var_close), an expression such as `ta.sma(close, 100)`, a non-mutable user-defined variable previously calculated in the script, a function call that does not use PineScript™ drawings, an array, a matrix, or a tuple.  \nMutable variables are not allowed, unless they are enclosed in the body of a function used in the expression.",
+          "desc": "An expression to be calculated and returned from the [request.security](#fun_request.security) call\\`s context.  \nIt can be a built-in variable like [close](#var_close), an expression such as `ta.sma(close, 100)`, a non-mutable user-defined variable previously calculated in the script, a function call that does not use PineScript\u2122 drawings, an array, a matrix, or a tuple.  \nMutable variables are not allowed, unless they are enclosed in the body of a function used in the expression.",
           "type": "<variable>|<object>|<function>|array|matrix|int|float|bool|string|color|tuple[...]",
           "optional": false
         },
@@ -3338,7 +3446,7 @@
         },
         {
           "name": "lookahead",
-          "desc": "On historical bars only, returns data from the timeframe before it elapses.  \nPossible values: [barmerge.lookahead_on](#var_barmerge.lookahead_on), [barmerge.lookahead_off](#var_barmerge.lookahead_off).  \nHas no effect on realtime values.  \nOptional. The default is [barmerge.lookahead_off](#var_barmerge.lookahead_off) starting from Pine Script™ v3.  \nThe default is [barmerge.lookahead_on](#var_barmerge.lookahead_on) in v1 and v2.  \nWARNING: Using [barmerge.lookahead_on](#var_barmerge.lookahead_on) at timeframes higher than the chart\\`s without offsetting the `expression` argument like in `close[1]` will introduce future leak in scripts, as the function will then return the `close` price before it is actually known in the current context.  \nAs is explained in the User Manual\\`s page on [Repainting](https://www.tradingview.com/pine-script-docs/en/v5/concepts/Repainting.html#future-leak-with-request-security) this will produce misleading results.",
+          "desc": "On historical bars only, returns data from the timeframe before it elapses.  \nPossible values: [barmerge.lookahead_on](#var_barmerge.lookahead_on), [barmerge.lookahead_off](#var_barmerge.lookahead_off).  \nHas no effect on realtime values.  \nOptional. The default is [barmerge.lookahead_off](#var_barmerge.lookahead_off) starting from Pine Script\u2122 v3.  \nThe default is [barmerge.lookahead_on](#var_barmerge.lookahead_on) in v1 and v2.  \nWARNING: Using [barmerge.lookahead_on](#var_barmerge.lookahead_on) at timeframes higher than the chart\\`s without offsetting the `expression` argument like in `close[1]` will introduce future leak in scripts, as the function will then return the `close` price before it is actually known in the current context.  \nAs is explained in the User Manual\\`s page on [Repainting](https://www.tradingview.com/pine-script-docs/en/v5/concepts/Repainting.html#future-leak-with-request-security) this will produce misleading results.",
           "type": "simple barmerge_lookahead",
           "optional": true
         },
@@ -3375,7 +3483,7 @@
         },
         {
           "name": "expression",
-          "desc": "An expression to be calculated and returned from the function call\\`s context. It can be a built-in variable like [close](#var_close), an expression such as `ta.sma(close, 100)`, a non-mutable user-defined variable previously calculated in the script, a function call that does not use PineScript™ drawings, arrays or matrices, or a tuple.  \nMutable variables are not allowed, unless they are enclosed in the body of a function used in the expression.",
+          "desc": "An expression to be calculated and returned from the function call\\`s context. It can be a built-in variable like [close](#var_close), an expression such as `ta.sma(close, 100)`, a non-mutable user-defined variable previously calculated in the script, a function call that does not use PineScript\u2122 drawings, arrays or matrices, or a tuple.  \nMutable variables are not allowed, unless they are enclosed in the body of a function used in the expression.",
           "type": "<variable>|<object>|<function>|array|matrix|int|float|bool|string|color|tuple[...]",
           "optional": false
         },
@@ -3729,7 +3837,7 @@
         },
         {
           "name": "dateString",
-          "desc": "A string containing the date and, optionally, the time and time zone. Its format must comply with either the [IETF RFC 2822](https://tools.ietf.org/html/rfc2822#section-3.3) or [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) standards (\"DD MMM YYYY hh:mm:ss ±hhmm\" or \"YYYY-MM-DDThh:mm:ss±hh:mm\", so \"20 Feb 2020\" or \"2020-02-20\").  \nIf no time is supplied, \"00:00\" is used.  \nIf no time zone is supplied, GMT+0 will be used.  \nNote that this diverges from the usual behavior of the function where it returns time in the exchange\\`s timezone.",
+          "desc": "A string containing the date and, optionally, the time and time zone. Its format must comply with either the [IETF RFC 2822](https://tools.ietf.org/html/rfc2822#section-3.3) or [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) standards (\"DD MMM YYYY hh:mm:ss \u00b1hhmm\" or \"YYYY-MM-DDThh:mm:ss\u00b1hh:mm\", so \"20 Feb 2020\" or \"2020-02-20\").  \nIf no time is supplied, \"00:00\" is used.  \nIf no time zone is supplied, GMT+0 will be used.  \nNote that this diverges from the usual behavior of the function where it returns time in the exchange\\`s timezone.",
           "type": "const string",
           "optional": false
         }
@@ -4432,7 +4540,7 @@
         },
         {
           "name": "max_bars_back",
-          "desc": "The length of the historical buffer the script keeps for every variable and function, which determines how many past values can be referenced using the `[]` history-referencing operator.  \nThe required buffer size is automatically detected by the Pine Script™ runtime.  \nUsing this parameter is only necessary when a runtime error occurs because automatic detection fails.  \nMore information on the underlying mechanics of the historical buffer can be found [in our Help Center](https://www.tradingview.com/chart/?solution=43000587849).  \nOptional. The default is 0.",
+          "desc": "The length of the historical buffer the script keeps for every variable and function, which determines how many past values can be referenced using the `[]` history-referencing operator.  \nThe required buffer size is automatically detected by the Pine Script\u2122 runtime.  \nUsing this parameter is only necessary when a runtime error occurs because automatic detection fails.  \nMore information on the underlying mechanics of the historical buffer can be found [in our Help Center](https://www.tradingview.com/chart/?solution=43000587849).  \nOptional. The default is 0.",
           "type": "const int",
           "optional": true
         },
@@ -4554,6 +4662,12 @@
           "name": "max_polylines_count",
           "desc": "The number of last [polyline](#op_polyline) drawings displayed.  \nPossible values: 1-100. The count is approximate; more drawings than the specified count may be displayed. Optional. The default is 50.",
           "type": "const int",
+          "optional": true
+        },
+        {
+          "name": "calc_on_every_history_tick",
+          "desc": "Specifies whether the strategy calculates on every historical bar tick when supported.",
+          "type": "const bool",
           "optional": true
         }
       ],
@@ -5212,13 +5326,13 @@
           "name": "top_left",
           "desc": "A [chart.point](#op_chart.point) object that specifies the top-left corner location of the box.",
           "type": "chart.point",
-          "optional": false
+          "optional": true
         },
         {
           "name": "bottom_right",
           "desc": "A [chart.point](#op_chart.point) object that specifies the bottom-right corner location of the box.",
           "type": "chart.point",
-          "optional": false
+          "optional": true
         }
       ],
       "returnType": "box"
@@ -6539,7 +6653,7 @@
     },
     {
       "name": "max_bars_back",
-      "description": "Function sets the maximum number of bars that is available for historical reference of a given built-in or user variable.  \nWhen operator '[]' is applied to a variable - it is a reference to a historical value of that variable.\n\nIf an argument of an operator '[]' is a compile time constant value (e.g. 'v[10]', 'close[500]') then there is no need to use 'max_bars_back' function for that variable.  \nPine Script™ compiler will use that constant value as history buffer size.\n\nIf an argument of an operator '[]' is a value, calculated at runtime (e.g. 'v[i]' where 'i' - is a series variable) then Pine Script™ attempts to autodetect the history buffer size at runtime.  \nSometimes it fails and the script crashes at runtime because it eventually refers to historical values that are out of the buffer.  \nIn that case you should use 'max_bars_back' to fix that problem manually.",
+      "description": "Function sets the maximum number of bars that is available for historical reference of a given built-in or user variable.  \nWhen operator '[]' is applied to a variable - it is a reference to a historical value of that variable.\n\nIf an argument of an operator '[]' is a compile time constant value (e.g. 'v[10]', 'close[500]') then there is no need to use 'max_bars_back' function for that variable.  \nPine Script\u2122 compiler will use that constant value as history buffer size.\n\nIf an argument of an operator '[]' is a value, calculated at runtime (e.g. 'v[i]' where 'i' - is a series variable) then Pine Script\u2122 attempts to autodetect the history buffer size at runtime.  \nSometimes it fails and the script crashes at runtime because it eventually refers to historical values that are out of the buffer.  \nIn that case you should use 'max_bars_back' to fix that problem manually.",
       "params": [
         {
           "name": "var",
@@ -7964,7 +8078,7 @@
         },
         {
           "name": "expression",
-          "desc": "An expression to be calculated and returned from the requested symbol\\`s context.  \nIt can be a built-in variable like [close](#var_close), an expression such as `ta.sma(close, 100)`, a non-mutable variable previously calculated in the script, a function call that does not use Pine Script™ drawings, an array, a matrix, or a tuple.  \nMutable variables are not allowed, unless they are enclosed in the body of a function used in the expression.",
+          "desc": "An expression to be calculated and returned from the requested symbol\\`s context.  \nIt can be a built-in variable like [close](#var_close), an expression such as `ta.sma(close, 100)`, a non-mutable variable previously calculated in the script, a function call that does not use Pine Script\u2122 drawings, an array, a matrix, or a tuple.  \nMutable variables are not allowed, unless they are enclosed in the body of a function used in the expression.",
           "type": "<type>",
           "optional": false
         }
@@ -10755,6 +10869,62 @@
           "name": "id",
           "desc": "The polyline ID to delete.",
           "type": "series polyline",
+          "optional": false
+        }
+      ],
+      "returnType": "void"
+    },
+    {
+      "name": "request.footprint",
+      "description": "Requests footprint data for the current bar, returning a footprint object containing price row volume data.",
+      "params": [
+        {
+          "name": "ticks_per_row",
+          "desc": "Number of ticks per footprint row.",
+          "type": "simple int",
+          "optional": false
+        },
+        {
+          "name": "va_percent",
+          "desc": "Value area percentage (default 70).",
+          "type": "simple float",
+          "optional": true
+        },
+        {
+          "name": "imbalance_percent",
+          "desc": "Imbalance threshold percentage (default 300).",
+          "type": "simple float",
+          "optional": true
+        }
+      ],
+      "returnType": "footprint"
+    },
+    {
+      "name": "box.set_xloc",
+      "description": "Sets the left and right border locations and x-coordinate mode for a box object.",
+      "params": [
+        {
+          "name": "id",
+          "desc": "A box object.",
+          "type": "series box",
+          "optional": false
+        },
+        {
+          "name": "left",
+          "desc": "Bar index or UNIX timestamp of the left border.",
+          "type": "series int",
+          "optional": false
+        },
+        {
+          "name": "right",
+          "desc": "Bar index or UNIX timestamp of the right border.",
+          "type": "series int",
+          "optional": false
+        },
+        {
+          "name": "xloc",
+          "desc": "Coordinate mode: xloc.bar_index or xloc.bar_time.",
+          "type": "series string",
           "optional": false
         }
       ],

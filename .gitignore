@@ -6,6 +6,7 @@ node_modules/
 **/dist/
 **/*.vsix
 **/*.wasm
+*.tsbuildinfo
 
 # User-requested exclusions
 /docs/

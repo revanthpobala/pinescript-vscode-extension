@@ -10,19 +10,15 @@ import {
     MarkupKind,
     DocumentSymbol,
     SymbolKind,
-    SignatureInformation,
     FoldingRange,
     SemanticTokensBuilder,
     SemanticTokensLegend,
     SemanticTokenTypes,
     SemanticTokenModifiers,
-    Location,
     InlayHint,
     InlayHintKind,
     TextEdit,
-    Range,
     CodeAction,
-    CodeActionKind,
     CodeActionParams
 } from 'vscode-languageserver/node';
 
@@ -142,7 +138,7 @@ const legend: SemanticTokensLegend = {
     ]
 };
 
-connection.onInitialize(async (params: InitializeParams) => {
+connection.onInitialize(async (_params: InitializeParams) => {
     await initParser();
 
     if (!definitions) {
@@ -492,7 +488,7 @@ connection.onCompletion((params) => {
                 sortText: '1_' + sym
             });
         });
-    } catch (e) { }
+    } catch { }
 
     const namespaces = new Set<string>();
     definitions.functions.forEach((f: any) => {

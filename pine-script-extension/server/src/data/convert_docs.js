@@ -5,7 +5,6 @@ const inputPath = path.join(__dirname, 'pineDocs.json');
 const outputPath = path.join(__dirname, 'definitions.json');
 
 const raw = JSON.parse(fs.readFileSync(inputPath, 'utf8'));
-const current = JSON.parse(fs.readFileSync(path.join(__dirname, '../../out/data/definitions.json'), 'utf8'));
 
 const newFunctions = [];
 const seen = new Set();
@@ -21,7 +20,7 @@ function convertParams(syntaxSnippet) {
         for (const part of parts) {
             const [name, def] = part.split('=').map(p => p.trim());
             params.push({
-                name: name.replace(/[\[\]]/g, ''), // remove brackets from [param] optional notation
+                name: name.replace(/[[\]]/g, ''), // remove brackets from [param] optional notation
                 desc: '',
                 type: 'any',
                 optional: part.includes('[') || !!def

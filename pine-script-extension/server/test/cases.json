@@ -497,7 +497,7 @@
         "expectedWarnings": 1,
         "expectedCodeActions": [
             "Fix operator spacing",
-            "Add 'lookahead = barmerge.lookahead_on'",
+            "Use non-repainting pattern (add [1] offset and lookahead = barmerge.lookahead_on)",
             "Suppress with // @pine-ignore-next-line"
         ]
     },
@@ -517,10 +517,16 @@
         ]
     },
     {
-        "name": "[Edge Case] request.security with equality operator in positional expression",
+        "name": "[Edge Case] request.security with equality operator in positional expression (lookahead_on without [1] leaks)",
         "code": "//@version=6\nindicator('Test')\ndailyClose = request.security(syminfo.tickerid, 'D', close == open ? high : low, barmerge.gaps_off, barmerge.lookahead_on)\nplot(dailyClose)",
         "expectedErrors": 0,
-        "expectedWarnings": 0
+        "expectedWarnings": 1,
+        "errorMessages": [
+            "without a historical offset ([1])"
+        ],
+        "expectedCodeActions": [
+            "Offset request.security() expression with [1]"
+        ]
     },
     {
         "name": "[Edge Case] Library with method export and qualified parameters with defaults",
@@ -540,7 +546,145 @@
         "expectedErrors": 0,
         "expectedWarnings": 1,
         "expectedCodeActions": [
-            "Add 'lookahead = barmerge.lookahead_on'"
+            "Use non-repainting pattern (add [1] offset and lookahead = barmerge.lookahead_on)"
         ]
+    },
+    {
+        "name": "[issue#11] request.security with lookahead_on and no [1] offset emits leak warning",
+        "code": "//@version=6\nindicator('Test')\ndailyClose = request.security(syminfo.tickerid, 'D', close, lookahead=barmerge.lookahead_on)\nplot(dailyClose)",
+        "expectedErrors": 0,
+        "expectedWarnings": 1,
+        "errorMessages": [
+            "leaks future data on historical bars"
+        ],
+        "expectedCodeActions": [
+            "Offset request.security() expression with [1]"
+        ]
+    },
+    {
+        "name": "[issue#11] request.security with lookahead_on and tuple [1] offsets emits no warning",
+        "code": "//@version=6\nindicator('Test')\n[dH, dL] = request.security(syminfo.tickerid, 'D', [high[1], low[1]], lookahead=barmerge.lookahead_on)\nplot(dH)",
+        "expectedErrors": 0,
+        "expectedWarnings": 0
+    },
+    {
+        "name": "[issue#11] request.security with lookahead_off quick fix includes [1] offset",
+        "code": "//@version=6\nindicator('Test')\ndailyClose = request.security(syminfo.tickerid, 'D', close, lookahead=barmerge.lookahead_off)\nplot(dailyClose)",
+        "expectedErrors": 0,
+        "expectedWarnings": 1,
+        "errorMessages": [
+            "without 'barmerge.lookahead_on'"
+        ],
+        "expectedCodeActions": [
+            "Use non-repainting pattern (offset expression with [1] and barmerge.lookahead_on)"
+        ]
+    },
+    {
+        "name": "[issue#14] Removed v4 study() in v6 script emits error and quick fix",
+        "code": "//@version=6\nstudy('Legacy')\nplot(close)",
+        "expectedErrors": 1,
+        "errorMessages": [
+            "Removed v4/v5 function 'study()'",
+            "Use 'indicator()' instead"
+        ],
+        "expectedCodeActions": [
+            "Replace 'study' with 'indicator'"
+        ]
+    },
+    {
+        "name": "[issue#14] Removed v4 sma() and security() in v6 script emit errors",
+        "code": "//@version=6\nindicator('Legacy')\nm = sma(close, 14)\nd = security(syminfo.tickerid, 'D', close[1], lookahead=barmerge.lookahead_on)\nplot(m + d)",
+        "expectedErrors": 2,
+        "errorMessages": [
+            "Use 'ta.sma()' instead",
+            "Use 'request.security()' instead"
+        ],
+        "expectedCodeActions": [
+            "Replace 'sma' with 'ta.sma'",
+            "Replace 'security' with 'request.security'"
+        ]
+    },
+    {
+        "name": "[issue#14] study() in v4 script emits no migration error",
+        "code": "//@version=4\nstudy('Old')\nplot(close)",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#14] User-defined sma() in v6 script is not flagged",
+        "code": "//@version=6\nindicator('Shadowed')\nsma(x) => x * 2\nplot(sma(close))",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#14] transp named argument in v6 plot() emits error",
+        "code": "//@version=6\nindicator('Transp')\nplot(close, transp = 50)",
+        "expectedErrors": 1,
+        "errorMessages": [
+            "color.new()"
+        ]
+    },
+    {
+        "name": "[issue#12] request.footprint() valid call",
+        "code": "//@version=6\nindicator('Footprint')\nfp = request.footprint(10, 70, 300)\nplot(close)",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#12] box.set_xloc() valid call",
+        "code": "//@version=6\nindicator('BoxXloc')\nb = box.new(0, high, 1, low)\nbox.set_xloc(b, 0, 10, xloc.bar_index)",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#12] time() with timeframe_bars_back",
+        "code": "//@version=6\nindicator('TimeBarsBack')\nt = time('1M', bars_back = 10, timeframe_bars_back = 3)\nplot(t)",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#12] input.int() with active parameter",
+        "code": "//@version=6\nindicator('InputActive')\nlen = input.int(14, 'Length', active = true)\nplot(ta.sma(close, len))",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#12] plot() with linestyle and plot.linestyle_dashed",
+        "code": "//@version=6\nindicator('LineStyle')\nplot(close, linestyle = plot.linestyle_dashed)",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#12] strategy() with calc_on_every_history_tick",
+        "code": "//@version=6\nstrategy('HistTick', calc_on_every_history_tick = true, commission_value = 0.1, slippage = 2)\nstrategy.entry('L', strategy.long)",
+        "expectedErrors": 0,
+        "expectedWarnings": 0
+    },
+    {
+        "name": "[issue#12] New v6 variables bid, ask, aggressor_side, syminfo.isin, timeframe.main_period",
+        "code": "//@version=6\nindicator('Vars')\na = bid + ask\nb = aggressor_side == aggressor.buy ? 1 : 0\nc = syminfo.isin + syminfo.current_contract + syminfo.main_tickerid + timeframe.main_period\nplot(a + b)",
+        "expectedErrors": 0
+    },
+    {
+        "name": "[issue#11] request.security with same timeframe '' and lookahead_on emits no warning",
+        "code": "//@version=6\nindicator('SameTF')\nd = request.security(syminfo.tickerid, '', close, lookahead = barmerge.lookahead_on)\nplot(d)",
+        "expectedErrors": 0,
+        "expectedWarnings": 0
+    },
+    {
+        "name": "[issue#11] request.security with mixed offset close + open[1] and lookahead_on emits leak warning",
+        "code": "//@version=6\nindicator('MixedOffset')\nd = request.security(syminfo.tickerid, 'D', close + open[1], lookahead = barmerge.lookahead_on)\nplot(d)",
+        "expectedErrors": 0,
+        "expectedWarnings": 1,
+        "errorMessages": [
+            "without a historical offset ([1])"
+        ]
+    },
+    {
+        "name": "[issue#11] request.security with paren inside string literal still provides quick fix",
+        "code": "//@version=6\nindicator('StringParen')\nd = request.security(syminfo.tickerid, 'D', str.length('a(b'))\nplot(d)",
+        "expectedErrors": 0,
+        "expectedWarnings": 1,
+        "expectedCodeActions": [
+            "Use non-repainting pattern (add [1] offset and lookahead = barmerge.lookahead_on)"
+        ]
+    },
+    {
+        "name": "[issue#14] v5 script mentioning //@version=6 in comment does not trigger v6 migration error",
+        "code": "//@version=5\n// TODO: upgrade to //@version=6\nindicator('V5')\nplot(ema(close, 14))",
+        "expectedErrors": 0
     }
 ]

@@ -18,14 +18,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Install tree-sitter-pinescript dependencies
-        run: npm install
-        working-directory: tree-sitter-pinescript
+          node-version: 22
 
       - name: Install extension root dependencies
-        run: npm install --ignore-scripts
+        run: npm ci --ignore-scripts
         working-directory: pine-script-extension
 
       - name: Install client dependencies
@@ -33,22 +29,19 @@ jobs:
         working-directory: pine-script-extension/client
 
       - name: Install server dependencies
-        # Use --install-links to copy the local tree-sitter-pinescript dependency
-        # instead of symlinking it, ensuring vsce can package it correctly.
-        run: npm install --install-links
+        run: npm ci
         working-directory: pine-script-extension/server
 
-      - name: Rebuild tree-sitter parser
-        # Rebuild the parser to ensure binding.gyp is executed and the binary is linked correctly.
-        run: npm rebuild tree-sitter-pinescript
-        working-directory: pine-script-extension/server
+      - name: Lint
+        run: npm run lint
+        working-directory: pine-script-extension
 
       - name: Compile Client
         run: npm run compile
         working-directory: pine-script-extension/client
 
-      - name: Compile Server
-        run: npm run compile
+      - name: Build and Test Server
+        run: npm run build && node out/test/test_runner.js
         working-directory: pine-script-extension/server
 
       - name: Install vsce
@@ -59,7 +52,7 @@ jobs:
         working-directory: pine-script-extension
 
       - name: Upload Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: pine-script-extension/*.vsix

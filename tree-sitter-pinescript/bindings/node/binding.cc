@@ -1,31 +1,20 @@
-#include "tree_sitter/parser.h"
-#include <node.h>
-#include "nan.h"
+#include <napi.h>
 
-using namespace v8;
+typedef struct TSLanguage TSLanguage;
 
-extern "C" TSLanguage * tree_sitter_pinescript();
+extern "C" TSLanguage *tree_sitter_pinescript();
 
-namespace {
+// "tree-sitter", "language" hashed with BLAKE2
+const napi_type_tag LANGUAGE_TYPE_TAG = {
+    0x8AF2E5212AD58ABF, 0xD5006CAD83ABBA16
+};
 
-NAN_METHOD(New) {
-  Nan::HandleScope scope;
-  return;
+Napi::Object Init(Napi::Env env, Napi::Object exports) {
+    auto language = Napi::External<TSLanguage>::New(env, tree_sitter_pinescript());
+    language.TypeTag(&LANGUAGE_TYPE_TAG);
+    exports["name"] = Napi::String::New(env, "pinescript");
+    exports["language"] = language;
+    return exports;
 }
 
-NAN_METHOD(Language) {
-  Nan::HandleScope scope;
-  Local<Object> instance = Nan::New<Object>();
-  Nan::Set(instance, Nan::New("name").ToLocalChecked(), Nan::New("pinescript").ToLocalChecked());
-  Nan::Set(instance, Nan::New("language").ToLocalChecked(), Nan::New<External>(tree_sitter_pinescript()));
-  info.GetReturnValue().Set(instance);
-}
-
-NAN_MODULE_INIT(Init) {
-  Nan::Set(target, Nan::New("name").ToLocalChecked(), Nan::New("pinescript").ToLocalChecked());
-  Nan::Set(target, Nan::New("language").ToLocalChecked(), Nan::New<External>(tree_sitter_pinescript()));
-}
-
-NODE_MODULE(tree_sitter_pinescript_binding, Init)
-
-}  // namespace
+NODE_API_MODULE(tree_sitter_pinescript_binding, Init)

@@ -77,7 +77,7 @@ This extension is part of a larger project dedicated to modernizing Pine Script 
 ---
 
 ## 📜 Requirements
-- **VS Code**: 1.75.0 or higher.
+- **VS Code**: 1.91.0 or higher.
 - **Language**: Pine Script v6 (optimized), compatible with v3, v4, and v5.
 
 ---

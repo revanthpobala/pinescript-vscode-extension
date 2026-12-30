@@ -67,7 +67,7 @@ export class Analyzer {
         'box.set_top', 'box.set_bottom', 'box.set_left', 'box.set_right',
         'box.set_lefttop', 'box.set_rightbottom', 'box.set_bgcolor', 'box.set_border_color',
         'box.set_border_width', 'box.set_border_style', 'box.set_extend', 'box.set_text',
-        'box.set_text_color', 'box.set_text_size', 'box.set_text_halign', 'box.set_text_valign',
+        'box.set_text_color', 'box.set_text_size', 'box.set_text_halign', 'box.set_text_valign', 'box.set_xloc',
         'table.delete', 'table.clear', 'table.set_frame_color', 'table.set_frame_width',
         'table.set_border_color', 'table.set_border_width', 'table.set_bgcolor', 'table.set_position',
         'table.cell', 'table.cell_set_text', 'table.cell_set_bgcolor', 'table.cell_set_text_color',
@@ -105,7 +105,7 @@ export class Analyzer {
         'line', 'table', 'polyline', 'linefill', 'hline', 'plot', 'display',
         'order', 'scale', 'adjustment', 'backadjustment', 'currency', 'font',
         'extend', 'location', 'position', 'shape', 'size', 'text', 'xloc', 'yloc',
-        'splits', 'barmerge', 'settlement_as_close', 'log'
+        'splits', 'barmerge', 'settlement_as_close', 'log', 'aggressor'
     ]);
 
     // Fundamental types, constants, and dual-use terms that are BOTH functions AND variables.
@@ -117,20 +117,26 @@ export class Analyzer {
         'na', 'true', 'false',
         // Built-in variables (series)
         'open', 'high', 'low', 'close', 'volume', 'hl2', 'hlc3', 'ohlc4', 'hlcc4', 'time', 'timenow', 'bar_index', 'last_bar_index',
+        'bid', 'ask', 'aggressor_side', 'aggressor.buy', 'aggressor.sell',
         'high_yesterday', 'low_yesterday', 'close_yesterday', 'open_yesterday',
         // Barstate
         'barstate.isconfirmed', 'barstate.ishistory', 'barstate.islast', 'barstate.islastconfirmedhistory', 'barstate.isnew', 'barstate.isrealtime',
         // Chart
         'chart.bg_color', 'chart.fg_color', 'chart.is_heikinashi', 'chart.is_kagi', 'chart.is_linebreak', 'chart.is_pnf', 'chart.is_range', 'chart.is_renko', 'chart.is_standard',
         'chart.left_visible_bar_index', 'chart.right_visible_bar_index',
-        // Syminfo
+        // Syminfo & timeframe
         'syminfo.basecurrency', 'syminfo.currency', 'syminfo.description', 'syminfo.mintick', 'syminfo.pointvalue', 'syminfo.prefix', 'syminfo.root', 'syminfo.session', 'syminfo.ticker', 'syminfo.tickerid', 'syminfo.timezone', 'syminfo.type',
+        'syminfo.isin', 'syminfo.current_contract', 'syminfo.mincontract', 'syminfo.main_tickerid',
+        'timeframe.main_period',
+        // Plot linestyle constants
+        'plot.linestyle_solid', 'plot.linestyle_dashed', 'plot.linestyle_dotted',
         // Date/time dual-use (both variable and function in v6) - confirmed in official docs
         'dayofmonth', 'dayofweek', 'month', 'year', 'hour', 'minute', 'second', 'weekofyear',
         // Technical analysis: ONLY ta.tr is dual-use (variable + function). Others like ta.atr, ta.obv are function-only.
         'ta.tr',
         // Strategy variables
         'strategy.account_currency', 'strategy.equity', 'strategy.grossloss', 'strategy.grossprofit', 'strategy.initial_capital', 'strategy.netprofit', 'strategy.openprofit', 'strategy.position_avg_price', 'strategy.position_size',
+        'strategy.closedtrades.first_index',
         // Format constants (NOT functions)
         'format.mintick', 'format.percent', 'format.price', 'format.volume', 'format.inherit',
         // Alert constants
@@ -200,6 +206,56 @@ export class Analyzer {
     private static readonly RELAXED_PARAM_FUNCTIONS = new Set([
         'nz', 'fill', 'log.info', 'log.warning', 'log.error'
     ]);
+
+    private static readonly LEGACY_V4_FUNCTIONS = new Map<string, string>([
+        ['study', 'indicator'],
+        ['security', 'request.security'],
+        ['sma', 'ta.sma'],
+        ['ema', 'ta.ema'],
+        ['rma', 'ta.rma'],
+        ['wma', 'ta.wma'],
+        ['vwma', 'ta.vwma'],
+        ['swma', 'ta.swma'],
+        ['alma', 'ta.alma'],
+        ['rsi', 'ta.rsi'],
+        ['atr', 'ta.atr'],
+        ['tr', 'ta.tr'],
+        ['cci', 'ta.cci'],
+        ['roc', 'ta.roc'],
+        ['mom', 'ta.mom'],
+        ['macd', 'ta.macd'],
+        ['bb', 'ta.bb'],
+        ['kc', 'ta.kc'],
+        ['stdev', 'ta.stdev'],
+        ['variance', 'ta.variance'],
+        ['highest', 'ta.highest'],
+        ['lowest', 'ta.lowest'],
+        ['highestbars', 'ta.highestbars'],
+        ['lowestbars', 'ta.lowestbars'],
+        ['crossover', 'ta.crossover'],
+        ['crossunder', 'ta.crossunder'],
+        ['cross', 'ta.cross'],
+        ['barssince', 'ta.barssince'],
+        ['valuewhen', 'ta.valuewhen'],
+        ['pivothigh', 'ta.pivothigh'],
+        ['pivotlow', 'ta.pivotlow'],
+        ['cum', 'ta.cum'],
+        ['change', 'ta.change'],
+        ['percentrank', 'ta.percentrank'],
+        ['sar', 'ta.sar'],
+        ['linreg', 'ta.linreg'],
+        ['iff', 'condition ? then : else']
+    ]);
+
+    private static readonly TRANSP_PLOT_FUNCTIONS = new Set([
+        'plot', 'bgcolor', 'fill', 'hline', 'barcolor',
+        'plotshape', 'plotchar', 'plotarrow', 'plotcandle', 'plotbar'
+    ]);
+
+    private isV6Script(): boolean {
+        const match = this.sourceCode.match(/^\/\/@version\s*=\s*(\d+)\b/m);
+        return match?.[1] === '6';
+    }
 
     constructor(definitionsJson: any, libraries?: Map<string, LibraryInfo>) {
         this.definitions = new Map();
@@ -605,8 +661,6 @@ export class Analyzer {
 
         // 1b. Actually simpler: anything ending in .new where the prefix is a Type
         if (node.text.endsWith('.new')) {
-            const typeName = node.text.substring(0, node.text.length - 4);
-            // If typeName is a known type? 
             // Pine has built-in types like line, label, box... but line.new is a function. 
             // You cannot assign TO line.new = ... 
             // You cannot assign TO ANY function call or method access generally, unless it looks like a variable.
@@ -1053,7 +1107,6 @@ export class Analyzer {
         let match;
 
         while ((match = varDeclPattern.exec(sourceCode)) !== null) {
-            const varKeyword = match[1]; // 'var' or 'varip'
             const typeName = match[2];   // type like 'bool', 'float', 'line', etc.
             const varName = match[3];    // the variable name
 
@@ -1500,10 +1553,6 @@ export class Analyzer {
 
         const name = nameNode.text;
 
-        // Check if it's a declaration in the CURRENT scope
-        const currentScope = this.scopeStack[this.scopeStack.length - 1];
-        const localSym = currentScope.get(name);
-
         // If it's a new declaration (variable_declaration), it shadows any parent scope symbols.
         // Even in the same block, we allow re-definition to be robust against parser fractures.
         if ((node.type === 'variable_declaration' || node.type === 'simple_declaration')) {
@@ -1540,7 +1589,7 @@ export class Analyzer {
         }
     }
 
-    private handleIdentifier(node: SyntaxNode, diagnostics: Diagnostic[]) {
+    private handleIdentifier(node: SyntaxNode, _diagnostics: Diagnostic[]) {
         const name = node.text;
 
         // Skip keywords
@@ -1635,7 +1684,6 @@ export class Analyzer {
 
         const objectName = objectNode.text;
         const memberName = memberNode.text;
-        const fullName = `${objectName}.${memberName}`;
 
         // Check if objectNode is a simple identifier (not a nested member access or call)
         const isSimpleIdentifier = objectNode.type === 'identifier';
@@ -1726,7 +1774,6 @@ export class Analyzer {
             const objectNode = funcNameNode.childForFieldName('object');
             if (memberNode && objectNode) {
                 const memberName = memberNode.text;
-                const objectType = this.getType(objectNode);
                 const prefix = objectNode.text.split('.')[0];
 
                 // If it's a known namespace access (e.g. math.abs), we should NOT fall back to global 'abs'
@@ -1748,7 +1795,6 @@ export class Analyzer {
                 const memberNode = funcNameNode.childForFieldName('member');
                 const objectNode = funcNameNode.childForFieldName('object');
                 if (memberNode && objectNode) {
-                    const memberName = memberNode.text;
                     const objectType = this.getType(objectNode);
                     const prefix = objectNode.text.split('.')[0];
 
@@ -1800,6 +1846,23 @@ export class Analyzer {
 
             // If it's an assignment or argument, we are more strict, but we still bail on garbage names.
             if (funcName.length > 40 || funcName.includes('\n')) return;
+
+            const legacyReplacement = Analyzer.LEGACY_V4_FUNCTIONS.get(funcName);
+            if (legacyReplacement) {
+                if (this.isV6Script()) {
+                    const message = funcName === 'iff'
+                        ? "Removed v4/v5 function 'iff()' in Pine v6 script. Use a ternary expression 'condition ? then : else' instead."
+                        : `Removed v4/v5 function '${funcName}()' in Pine v6 script. Use '${legacyReplacement}()' instead.`;
+                    diagnostics.push({
+                        severity: DiagnosticSeverity.Error,
+                        range: this.getRange(funcNameNode),
+                        message,
+                        code: 'PSP006_LEGACY',
+                        source: 'Pine Script'
+                    });
+                }
+                return;
+            }
 
             diagnostics.push({
                 severity: DiagnosticSeverity.Error,
@@ -1874,6 +1937,22 @@ export class Analyzer {
             this.checkSecurityRepainting(node, funcNameNode, args, diagnostics);
         }
 
+        // Issue #14: Removed transp parameter in v6 plotting calls
+        if (this.isV6Script() && Analyzer.TRANSP_PLOT_FUNCTIONS.has(funcName) && !this.isInsideError(node)) {
+            for (const arg of args) {
+                const named = this.parseNamedArg(arg);
+                if (named && named.name === 'transp') {
+                    diagnostics.push({
+                        severity: DiagnosticSeverity.Error,
+                        range: this.getRange(arg),
+                        message: "Removed parameter 'transp' in Pine v6. Use 'color.new()' instead.",
+                        code: 'PSP006_LEGACY',
+                        source: 'Pine Script'
+                    });
+                }
+            }
+        }
+
         // Feature 5: Strategy-specific diagnostics
         if (funcName === 'strategy') {
             this.checkStrategyDeclaration(node, funcNameNode, args, diagnostics);
@@ -1925,7 +2004,7 @@ export class Analyzer {
 
         if (totalParams > 0) {
             let positionalCount = 0;
-            args.forEach((argNode, index) => {
+            args.forEach((argNode) => {
                 // SKIP ERROR nodes to prevent index shifting
                 if (argNode.type === 'ERROR') return;
 
@@ -1984,7 +2063,6 @@ export class Analyzer {
         const argListNode = callNode.namedChildren.find(c => c.type === 'argument_list');
         let activeParameter = 0;
         if (argListNode) {
-            let positionalCount = 0;
             for (let i = 0; i < argListNode.namedChildren.length; i++) {
                 const arg = argListNode.namedChildren[i];
                 if (arg.type === 'ERROR') continue; // Skip error nodes to match analyzer logic
@@ -2118,50 +2196,191 @@ export class Analyzer {
         }
     }
 
-    private checkSecurityRepainting(node: SyntaxNode, funcNameNode: SyntaxNode, args: SyntaxNode[], diagnostics: Diagnostic[]) {
+    private hasTopLevelOperator(text: string): boolean {
+        let depth = 0;
+        let inQuote: string | null = null;
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (inQuote) {
+                if (ch === inQuote && text[i - 1] !== '\\') inQuote = null;
+                continue;
+            }
+            if (ch === '"' || ch === "'") {
+                inQuote = ch;
+            } else if (ch === '(' || ch === '[') {
+                depth++;
+            } else if (ch === ')' || ch === ']') {
+                depth--;
+            } else if (depth === 0) {
+                if ('?:+-*/%<>!='.includes(ch)) return true;
+                if (/\s(and|or)\s/.test(text.slice(i, i + 6))) return true;
+            }
+        }
+        return false;
+    }
+
+    private isBalancedWrapped(text: string, open: string, close: string): boolean {
+        if (!text.startsWith(open) || !text.endsWith(close)) return false;
+        let depth = 0;
+        let inQuote: string | null = null;
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (inQuote) {
+                if (ch === inQuote && text[i - 1] !== '\\') inQuote = null;
+                continue;
+            }
+            if (ch === '"' || ch === "'") {
+                inQuote = ch;
+            } else if (ch === open) {
+                depth++;
+            } else if (ch === close) {
+                depth--;
+                if (depth === 0 && i < text.length - 1) return false;
+            }
+        }
+        return depth === 0;
+    }
+
+    private splitTopLevelAdditive(text: string): string[] {
+        const parts: string[] = [];
+        let depth = 0;
+        let start = 0;
+        let inQuote: string | null = null;
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (inQuote) {
+                if (ch === inQuote && text[i - 1] !== '\\') inQuote = null;
+                continue;
+            }
+            if (ch === '"' || ch === "'") {
+                inQuote = ch;
+            } else if (ch === '(' || ch === '[') {
+                depth++;
+            } else if (ch === ')' || ch === ']') {
+                depth--;
+            } else if (depth === 0 && (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '%')) {
+                parts.push(text.slice(start, i).trim());
+                start = i + 1;
+            }
+        }
+        parts.push(text.slice(start).trim());
+        return parts;
+    }
+
+    private hasPositiveHistoryOffset(text: string): boolean {
+        const trimmed = text.trim();
+        if (!trimmed) return false;
+
+        if (this.isBalancedWrapped(trimmed, '(', ')')) {
+            return this.hasPositiveHistoryOffset(trimmed.slice(1, -1));
+        }
+
+        if (this.isBalancedWrapped(trimmed, '[', ']')) {
+            const inner = trimmed.slice(1, -1).trim();
+            if (!inner) return false;
+            const parts: string[] = [];
+            let depth = 0;
+            let start = 0;
+            let inQuote: string | null = null;
+            for (let i = 0; i < inner.length; i++) {
+                const ch = inner[i];
+                if (inQuote) {
+                    if (ch === inQuote && inner[i - 1] !== '\\') inQuote = null;
+                    continue;
+                }
+                if (ch === '"' || ch === "'") inQuote = ch;
+                else if (ch === '(' || ch === '[') depth++;
+                else if (ch === ')' || ch === ']') depth--;
+                else if (ch === ',' && depth === 0) {
+                    parts.push(inner.slice(start, i).trim());
+                    start = i + 1;
+                }
+            }
+            parts.push(inner.slice(start).trim());
+            return parts.length > 0 && parts.every(p => this.hasPositiveHistoryOffset(p));
+        }
+
+        const trailingOffset = trimmed.match(/\[\s*[1-9]\d*\s*\]$/);
+        if (trailingOffset) {
+            const prefix = trimmed.slice(0, trimmed.length - trailingOffset[0].length).trim();
+            if (prefix && (this.isBalancedWrapped(prefix, '(', ')') || !this.hasTopLevelOperator(prefix))) {
+                return true;
+            }
+        }
+
+        const additiveParts = this.splitTopLevelAdditive(trimmed);
+        if (additiveParts.length > 1) {
+            return additiveParts.every(p => this.hasPositiveHistoryOffset(p));
+        }
+
+        return false;
+    }
+
+    private checkSecurityRepainting(_node: SyntaxNode, funcNameNode: SyntaxNode, args: SyntaxNode[], diagnostics: Diagnostic[]) {
         // Do not emit warning if arguments are incomplete/fractured
         if (args.length < 3) return;
 
         let hasLookahead = false;
         let lookaheadOn = false;
+        let expressionText: string | null = null;
+        let timeframeText: string | null = null;
 
+        let positionalIndex = 0;
         for (const arg of args) {
             const named = this.parseNamedArg(arg);
-            if (named && named.name === 'lookahead') {
-                hasLookahead = true;
-                if (named.valueText.includes('lookahead_on')) {
-                    lookaheadOn = true;
-                }
-                break;
-            }
-        }
-
-        if (!hasLookahead) {
-            let positionalIndex = 0;
-            for (const arg of args) {
-                const named = this.parseNamedArg(arg);
-                if (!named) {
-                    if (positionalIndex === 4) {
-                        hasLookahead = true;
-                        if (arg.text.includes('lookahead_on')) {
-                            lookaheadOn = true;
-                        }
-                        break;
+            if (named) {
+                if (named.name === 'lookahead') {
+                    hasLookahead = true;
+                    if (named.valueText.includes('lookahead_on')) {
+                        lookaheadOn = true;
                     }
-                    positionalIndex++;
+                } else if (named.name === 'expression') {
+                    expressionText = named.valueText;
+                } else if (named.name === 'timeframe') {
+                    timeframeText = named.valueText.trim();
                 }
+            } else {
+                if (positionalIndex === 1) {
+                    timeframeText = arg.text.trim();
+                } else if (positionalIndex === 2) {
+                    expressionText = arg.text;
+                } else if (positionalIndex === 4) {
+                    hasLookahead = true;
+                    if (arg.text.includes('lookahead_on')) {
+                        lookaheadOn = true;
+                    }
+                }
+                positionalIndex++;
             }
         }
 
-        if (!hasLookahead || !lookaheadOn) {
-            diagnostics.push({
-                severity: DiagnosticSeverity.Warning,
-                range: this.getRange(funcNameNode),
-                message: "request.security() called without 'barmerge.lookahead_on' — this may cause repainting on historical bars.",
-                code: 'PSP004',
-                source: 'Pine Script'
-            });
+        // Same-timeframe requests do not leak future data across bars
+        if (timeframeText === '""' || timeframeText === "''" || timeframeText === 'timeframe.period') {
+            return;
         }
+
+        const isOffset = expressionText ? this.hasPositiveHistoryOffset(expressionText) : false;
+
+        if (hasLookahead && lookaheadOn) {
+            if (!isOffset && expressionText) {
+                diagnostics.push({
+                    severity: DiagnosticSeverity.Warning,
+                    range: this.getRange(funcNameNode),
+                    message: "request.security() uses 'barmerge.lookahead_on' without a historical offset ([1]) on the expression — this leaks future data on historical bars.",
+                    code: 'PSP004_LOOKAHEAD_LEAK',
+                    source: 'Pine Script'
+                });
+            }
+            return;
+        }
+
+        diagnostics.push({
+            severity: DiagnosticSeverity.Warning,
+            range: this.getRange(funcNameNode),
+            message: "request.security() called without 'barmerge.lookahead_on' and a [1] offset on the expression — this may cause repainting on historical bars.",
+            code: 'PSP004',
+            source: 'Pine Script'
+        });
     }
 
     private checkStrategyDeclaration(node: SyntaxNode, funcNameNode: SyntaxNode, args: SyntaxNode[], diagnostics: Diagnostic[]) {
@@ -2278,13 +2497,23 @@ export class Analyzer {
     private findCallClosingParen(lines: string[], startLine: number, startChar: number): { line: number; character: number } | null {
         let parenDepth = 0;
         let foundStart = false;
+        let inQuote: string | null = null;
 
         for (let l = startLine; l < lines.length; l++) {
             const startC = (l === startLine) ? startChar : 0;
             const lineStr = lines[l] || '';
             for (let c = startC; c < lineStr.length; c++) {
                 const char = lineStr[c];
-                if (char === '(') {
+                if (inQuote) {
+                    if (char === inQuote && lineStr[c - 1] !== '\\') inQuote = null;
+                    continue;
+                }
+                if (char === '/' && lineStr[c + 1] === '/') {
+                    break;
+                }
+                if (char === '"' || char === "'") {
+                    inQuote = char;
+                } else if (char === '(') {
                     parenDepth++;
                     foundStart = true;
                 } else if (char === ')' && foundStart) {
@@ -2296,6 +2525,91 @@ export class Analyzer {
             }
         }
         return null;
+    }
+
+    private buildSecurityOffsetEdit(lines: string[], startLine: number, startChar: number, closePos: { line: number; character: number }): { range: Range; newText: string } | null {
+        const startOffset = lines.slice(0, startLine).reduce((sum, l) => sum + l.length + 1, 0) + startChar;
+        const closeOffset = lines.slice(0, closePos.line).reduce((sum, l) => sum + l.length + 1, 0) + closePos.character;
+        const fullText = lines.join('\n');
+        const callSlice = fullText.slice(startOffset, closeOffset);
+        const openIdx = callSlice.indexOf('(');
+        if (openIdx === -1) return null;
+
+        const argsBody = callSlice.slice(openIdx + 1);
+        const bodyBase = startOffset + openIdx + 1;
+
+        const spans: { start: number; end: number; text: string }[] = [];
+        let depth = 0;
+        let segStart = 0;
+        let inQuote: string | null = null;
+        for (let i = 0; i < argsBody.length; i++) {
+            const ch = argsBody[i];
+            if (inQuote) {
+                if (ch === inQuote && argsBody[i - 1] !== '\\') inQuote = null;
+                continue;
+            }
+            if (ch === '"' || ch === "'") {
+                inQuote = ch;
+            } else if (ch === '(' || ch === '[') {
+                depth++;
+            } else if (ch === ')' || ch === ']') {
+                depth--;
+            } else if (ch === ',' && depth === 0) {
+                spans.push({ start: segStart, end: i, text: argsBody.slice(segStart, i) });
+                segStart = i + 1;
+            }
+        }
+        spans.push({ start: segStart, end: argsBody.length, text: argsBody.slice(segStart) });
+
+        let targetSpan: { start: number; end: number; text: string } | null = null;
+        let posIdx = 0;
+        for (const span of spans) {
+            const trimmed = span.text.trim();
+            const namedMatch = trimmed.match(/^([a-zA-Z_]\w*)\s*=\s*([\s\S]*)$/);
+            if (namedMatch) {
+                if (namedMatch[1] === 'expression') {
+                    const eqIdx = span.text.indexOf('=');
+                    targetSpan = {
+                        start: span.start + eqIdx + 1,
+                        end: span.end,
+                        text: span.text.slice(eqIdx + 1)
+                    };
+                    break;
+                }
+            } else {
+                if (posIdx === 2) {
+                    targetSpan = span;
+                    break;
+                }
+                posIdx++;
+            }
+        }
+        if (!targetSpan) return null;
+
+        const exprTrimmed = targetSpan.text.trim();
+        if (!exprTrimmed || this.hasPositiveHistoryOffset(exprTrimmed)) return null;
+
+        const leadWs = targetSpan.text.length - targetSpan.text.trimStart().length;
+        const trailWs = targetSpan.text.length - targetSpan.text.trimEnd().length;
+        const exprAbsStart = bodyBase + targetSpan.start + leadWs;
+        const exprAbsEnd = bodyBase + targetSpan.end - trailWs;
+
+        const offsetToPos = (offset: number): { line: number; character: number } => {
+            let rem = offset;
+            for (let l = 0; l < lines.length; l++) {
+                if (rem <= lines[l].length) return { line: l, character: rem };
+                rem -= lines[l].length + 1;
+            }
+            return { line: lines.length - 1, character: (lines[lines.length - 1] || '').length };
+        };
+
+        const needsParens = this.hasTopLevelOperator(exprTrimmed) && !this.isBalancedWrapped(exprTrimmed, '(', ')');
+        const newText = needsParens ? `(${exprTrimmed})[1]` : `${exprTrimmed}[1]`;
+
+        return {
+            range: { start: offsetToPos(exprAbsStart), end: offsetToPos(exprAbsEnd) },
+            newText
+        };
     }
 
     public getCodeActions(
@@ -2357,8 +2671,26 @@ export class Analyzer {
                 }
             }
 
-            // 3. request.security lookahead repainting fix
-            if (diag.code === 'PSP004' || msg.includes('barmerge.lookahead_on') || msg.includes('lookahead enabled')) {
+            // 3. request.security lookahead repainting & future-data-leak fixes
+            if (diag.code === 'PSP004_LOOKAHEAD_LEAK') {
+                const closePos = this.findCallClosingParen(lines, diag.range.start.line, diag.range.start.character);
+                if (closePos) {
+                    const exprEdit = this.buildSecurityOffsetEdit(lines, diag.range.start.line, diag.range.start.character, closePos);
+                    if (exprEdit) {
+                        actions.push({
+                            title: "Offset request.security() expression with [1] to prevent future data leak",
+                            kind: 'quickfix',
+                            isPreferred: true,
+                            diagnostics: [diag],
+                            edit: {
+                                changes: {
+                                    [uri]: [exprEdit]
+                                }
+                            }
+                        });
+                    }
+                }
+            } else if (diag.code === 'PSP004') {
                 const closePos = this.findCallClosingParen(lines, diag.range.start.line, diag.range.start.character);
                 if (closePos) {
                     let offPos: { line: number; character: number; length: number } | null = null;
@@ -2371,29 +2703,68 @@ export class Analyzer {
                         }
                     }
 
+                    const exprEdit = this.buildSecurityOffsetEdit(lines, diag.range.start.line, diag.range.start.character, closePos);
+                    const edits: { range: Range; newText: string }[] = [];
+                    if (exprEdit) edits.push(exprEdit);
+
                     if (offPos) {
+                        edits.push({
+                            range: {
+                                start: { line: offPos.line, character: offPos.character },
+                                end: { line: offPos.line, character: offPos.character + offPos.length }
+                            },
+                            newText: 'barmerge.lookahead_on'
+                        });
                         actions.push({
-                            title: "Replace 'barmerge.lookahead_off' with 'barmerge.lookahead_on'",
+                            title: "Use non-repainting pattern (offset expression with [1] and barmerge.lookahead_on)",
                             kind: 'quickfix',
                             isPreferred: true,
                             diagnostics: [diag],
                             edit: {
                                 changes: {
-                                    [uri]: [
-                                        {
-                                            range: {
-                                                start: { line: offPos.line, character: offPos.character },
-                                                end: { line: offPos.line, character: offPos.character + offPos.length }
-                                            },
-                                            newText: 'barmerge.lookahead_on'
-                                        }
-                                    ]
+                                    [uri]: edits
                                 }
                             }
                         });
                     } else {
+                        if (exprEdit && exprEdit.range.end.line === closePos.line && exprEdit.range.end.character === closePos.character) {
+                            edits[0] = {
+                                range: exprEdit.range,
+                                newText: `${exprEdit.newText}, lookahead = barmerge.lookahead_on`
+                            };
+                        } else {
+                            edits.push({
+                                range: {
+                                    start: closePos,
+                                    end: closePos
+                                },
+                                newText: ', lookahead = barmerge.lookahead_on'
+                            });
+                        }
                         actions.push({
-                            title: "Add 'lookahead = barmerge.lookahead_on' to prevent repainting",
+                            title: "Use non-repainting pattern (add [1] offset and lookahead = barmerge.lookahead_on)",
+                            kind: 'quickfix',
+                            isPreferred: true,
+                            diagnostics: [diag],
+                            edit: {
+                                changes: {
+                                    [uri]: edits
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+
+            // 3b. v4/v5 deprecated function migration quick fixes
+            if (diag.code === 'PSP006_LEGACY') {
+                const legacyMatch = msg.match(/Removed v4\/v5 function '([^']+)\(\)'/);
+                if (legacyMatch) {
+                    const legacyName = legacyMatch[1];
+                    const replacement = Analyzer.LEGACY_V4_FUNCTIONS.get(legacyName);
+                    if (replacement && legacyName !== 'iff') {
+                        actions.push({
+                            title: `Replace '${legacyName}' with '${replacement}'`,
                             kind: 'quickfix',
                             isPreferred: true,
                             diagnostics: [diag],
@@ -2401,11 +2772,8 @@ export class Analyzer {
                                 changes: {
                                     [uri]: [
                                         {
-                                            range: {
-                                                start: closePos,
-                                                end: closePos
-                                            },
-                                            newText: ', lookahead = barmerge.lookahead_on'
+                                            range: diag.range,
+                                            newText: replacement
                                         }
                                     ]
                                 }

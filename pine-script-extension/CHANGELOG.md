@@ -1,5 +1,27 @@
 # Changelog
 
+## [Unreleased] - 2026-12-28
+### Added
+- **Pine v4/v5 Migration Diagnostics (`PSP006_LEGACY`):** Flags removed v4/v5 functions (`study`, `security`, `sma`, `ema`, `rsi`, `atr`, `crossover`, `iff`, etc.) and the removed `transp` named parameter inside `//@version=6` scripts, with direct rename quick fixes. Strictly suppressed for non-v6 scripts, shadowed user/library symbols, member accesses, and `ERROR` nodes.
+- **2025–2026 Pine v6 Built-ins & Parameters:**
+  - Added `request.footprint()` and `box.set_xloc()` to `definitions.json` (and `box.set_xloc` to `VOID_FUNCTIONS`).
+  - Added `active` to `input()` and all 12 `input.*()` functions, `bars_back` and `timeframe_bars_back` to `time()` / `time_close()`, `linestyle` to `plot()`, and `calc_on_every_history_tick` to `strategy()`.
+  - Added `aggressor` namespace and built-ins `bid`, `ask`, `aggressor_side`, `aggressor.buy`, `aggressor.sell`, `syminfo.isin`, `syminfo.current_contract`, `syminfo.mincontract`, `syminfo.main_tickerid`, `timeframe.main_period`, `strategy.closedtrades.first_index`, and `plot.linestyle_*`.
+- **Parser Binding Test:** Added `tree-sitter-pinescript/bindings/node/binding_test.js` (`node --test bindings/node/*_test.js`).
+
+### Fixed
+- **`PSP004` Repainting & Future-Data-Leak Safety:** `request.security()` with `barmerge.lookahead_on` and no historical offset (`[1]`) now emits `PSP004_LOOKAHEAD_LEAK` instead of passing silently. Quick fixes for `PSP004` and `PSP004_LOOKAHEAD_LEAK` now offset the requested `expression` with `[1]` (wrapping compound expressions in parens) alongside `barmerge.lookahead_on`.
+- **`box.new()` False Positive:** Marked overload-only parameters `top_left` and `bottom_right` as optional so 4-argument `box.new(left, top, right, bottom)` calls are no longer flagged as missing arguments.
+- **Broken `npm run lint`:** Replaced missing `eslint` (incompatible with TypeScript 7) with `oxlint --deny-warnings ./client/src ./server/src` and resolved all 17 pre-existing unused-import/variable/escape warnings across `server.ts`, `analyzer.ts`, and `convert_docs.js`.
+- **Security Advisories:** Cleared all moderate `minimatch` and `semver` vulnerabilities in `client` and `tree-sitter-pinescript` lockfiles (`0 vulnerabilities` across all subprojects).
+
+### Changed
+- **Dependency Upgrades:** Upgraded `typescript` (`^7.1.2`), `@types/node` (`^26.6.12`), `@types/vscode` (`^1.150.0`), `vscode-languageclient` (`^12.0.0`), `vscode-languageserver` (`^11.0.2`), `web-tree-sitter` (`^0.27.3`), `oxlint` (`^1.100.0`), `tree-sitter-cli` (`^0.27.3`), and `tree-sitter` (`^0.25.1`). Bumped `engines.vscode` and README requirement to `^1.91.0` to match `vscode-languageclient@12.0.0`.
+- **N-API Native Binding:** Migrated `tree-sitter-pinescript/bindings/node/binding.cc` from `nan` to `node-addon-api` (`Napi::External` + `LANGUAGE_TYPE_TAG`), removed `nan`, and fixed the `peerDependenciesMeta.tree_sitter` typo.
+- **Packaging & CI Refinements:** Trimmed `.vscodeignore` to drop `server/out/test/**`, `server/scripts/**`, `server/wasm/**`, `*.map`, `*.vsix`, lockfiles, and `web-tree-sitter/debug/**` (VSIX reduced from 2.47 MB / 51 files to 1.43 MB / 26 files). Updated `.github/workflows/release.yml` to Node 22 with `npm ci`, lint, and server tests, removing stale native `tree-sitter-pinescript` server rebuild steps.
+- **Repository Cleanup:** Removed `.devin/` bot tooling, stray root `package-lock.json`, and untracked `client/tsconfig.tsbuildinfo`.
+- **Test Suite Expansion:** Expanded server regression suite from 77 to **96 tests** (96 passed, 0 failed).
+
 ## [1.4.2] - 2026-10-24
 ### Added
 - **Multi-File / Library Awareness:** Workspace-wide indexing of Pine Script libraries. Resolves `import` namespaces and aliases, enabling cross-file completions, jump to definition, hover tooltips, and method call validation.

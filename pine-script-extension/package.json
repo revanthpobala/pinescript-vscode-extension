@@ -40,7 +40,7 @@
   ],
   "main": "./client/out/extension.js",
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.91.0"
   },
   "activationEvents": [],
   "contributes": {
@@ -109,17 +109,18 @@
     "postinstall": "cd client && npm install && cd ../server && npm install && cd ..",
     "compile": "cd client && npm run compile && cd ../server && npm run compile",
     "bundle": "node esbuild.js --production",
-    "watch": "tsc -b -w",
-    "lint": "eslint ./client/src ./server/src --ext .ts,.tsx",
+    "watch": "(cd client && npm run watch) & (cd server && npm run watch) & wait",
+    "lint": "oxlint --deny-warnings ./client/src ./server/src",
     "vscode:prepublish": "npm run bundle",
     "publish:vscode": "vsce publish",
     "publish:ovsx": "ovsx publish",
     "package": "vsce package"
   },
   "devDependencies": {
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "fs-extra": "^11.4.1",
-    "typescript": "^7.0.2"
+    "oxlint": "^1.100.0",
+    "typescript": "^7.1.2"
   }
 }
